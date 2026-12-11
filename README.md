@@ -58,10 +58,12 @@ Em `reports/`, o Jenkins arquiva `revisao.txt`, versões das ferramentas e infor
 | Trivy nos ficheiros de lock | npm tem 8 HIGH. uv tem 14 HIGH e 2 CRITICAL. O total bloqueante é 24. |
 | Trivy no Dockerfile de produção | 25 verificações bem-sucedidas e cinco ocorrências HIGH. |
 | Trivy na imagem oficial publicada para Linux/amd64 | 790 HIGH e 11 CRITICAL. Total bloqueante de 801 ocorrências entre pacotes Debian e Python. Digest do manifesto amd64 no JSON de medições. |
-| Testes da aplicação executados localmente | 41 testes passaram em 15,66 s nos módulos de saúde, partilha e permissões da API. |
+| Testes da aplicação executados localmente | No Windows/SQLite, os 41 testes dos módulos de saúde, partilha e permissões da API passaram em 15,66 s. Na suite completa, passaram 1 296 de 1 300 testes e 58 subtestes. Os quatro restantes falharam na limpeza de ficheiros temporários da suite SingleFile (`WinError 32`). A execução completa demorou 79,16 s. |
 | Política e Jenkins | Nove testes unitários de política passaram. O linter do Jenkins 2.580.3 aceitou o Jenkinsfile. Um job complementar do Jenkins executou a política sobre os relatórios reais e arquivou a decisão de bloqueio. |
 
 As medições de segurança contam ocorrências por pacote, regra ou localização. Uma associação entre pacote e aviso necessita de triagem para determinar se a funcionalidade afetada está presente e acessível. Uma biblioteca detetada tanto no ficheiro de lock como na imagem pode aparecer em ambos os relatórios. A imagem usada no ensaio complementar foi descarregada do registo público. O job principal está configurado para analisar a sua própria compilação. As medições e capturas do ensaio local estão em [evidencia/](evidencia/). A data da base de vulnerabilidades e os hashes dos relatórios originais estão em [medicoes-locais.json](evidencia/medicoes-locais.json).
+
+Para repetir a decisão sobre os dados observados, extrair [os relatórios locais sanitizados](evidencia/relatorios-locais.zip). A partir da raiz deste repositório, executar `python ci/gates.py caminho/para/reports`, substituindo o caminho pela pasta extraída. O resultado esperado é o código 1 com a decisão `BLOQUEAR`. Os relatórios conservam regras, pacotes, versões e gravidades. O ficheiro de contexto do arquivo identifica os campos removidos.
 
 O grupo pode repetir os testes dos limiares em qualquer máquina com Python 3, na raiz deste repositório.
 

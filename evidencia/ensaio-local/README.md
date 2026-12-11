@@ -14,6 +14,8 @@ O servidor de desenvolvimento executou a revisão `f279015767b734c8f9a17c402adaa
 
 Os três módulos de testes da versão analisada cobrem o estado do serviço, a vista de partilha e as permissões da API. O [relatório JUnit](testes-permissoes.xml) regista 41 testes concluídos, zero falhas, zero erros e zero omissões. O nome da máquina foi retirado dos metadados do XML.
 
+Uma segunda execução abrangeu todos os 1 300 testes de `bookmarks/tests`, com quatro processos, SQLite e acesso de rede restrito a um proxy de loopback que recusava os pedidos. Passaram 1 296 testes e os 58 subtestes. Quatro testes de `test_singlefile_service.py` falharam na limpeza de ficheiros temporários, em 79,16 s de execução total. O método auxiliar retém o caminho devolvido por `tempfile.mkstemp` e deixa o descritor aberto. No Windows, `tearDown` recebeu `WinError 32` ao tentar remover esse ficheiro. O [JUnit da suite no Windows](suite-windows.xml) inclui os 1 358 registos (testes e subtestes), com o nome da máquina e os caminhos locais omitidos. Os 41 testes da primeira execução fazem parte desta suite.
+
 ## Pipeline
 
 O [linter declarativo oficial](linter.txt) validou o Jenkinsfile no Jenkins 2.580.3, com os 67 plugins do manifesto ativos. O CLI oficial Docker Compose v5.8.1 aceitou a configuração através de `docker compose config --quiet` e enumerou os serviços `docker` e `jenkins`.
