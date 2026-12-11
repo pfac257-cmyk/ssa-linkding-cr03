@@ -52,6 +52,17 @@ Em `reports/`, o Jenkins arquiva `revisao.txt`, versões das ferramentas e infor
 
 ### Resultados observados
 
+O **build Linux n.º 2** de `linkding-cr03` executou o Jenkinsfile completo em 9 min 19 s. O pytest passou os **1 300 testes e 58 subtestes** da aplicação. O Docker compilou a imagem candidata e o Trivy identificou 142 ocorrências HIGH e seis CRITICAL nessa imagem. O gate bloqueou a promoção. A execução anterior terminou durante a descarga de uma dependência de teste. A repetição usou uma cache de dependências, menor concorrência de downloads e a seleção das dependências da suite unitária. [Evidência do build Linux](evidencia/ensaio-linux/)
+
+| Controlo do build n.º 2 | Ocorrências no relatório | Bloqueantes |
+|---|---:|---:|
+| Bandit no código Python | 18 | 3 |
+| Trivy nos ficheiros de lock | 51 | 24 |
+| Trivy no Dockerfile de produção | 5 | 5 |
+| Trivy na imagem construída pelo Jenkins | 986 | 148 |
+
+O histórico seguinte documenta o ensaio complementar que precedeu a execução integral em Linux. A comparação entre a imagem publicada pelo projeto e a candidata mostra por que motivo se deve registar o ID da imagem efetivamente analisada. O Dockerfile original instala pacotes do sistema a partir dos repositórios disponíveis no momento de cada build.
+
 | Medição local em 11 de dezembro de 2026 | Resultado |
 |---|---|
 | Bandit na revisão fixada | 18 ocorrências em 6 664 linhas. Três atingem o limiar de bloqueio. |
@@ -61,11 +72,13 @@ Em `reports/`, o Jenkins arquiva `revisao.txt`, versões das ferramentas e infor
 | Testes da aplicação executados localmente | No Windows/SQLite, os 41 testes dos módulos de saúde, partilha e permissões da API passaram em 15,66 s. Na suite completa, passaram 1 296 de 1 300 testes e 58 subtestes. Os quatro restantes falharam na limpeza de ficheiros temporários da suite SingleFile (`WinError 32`). A execução completa demorou 79,16 s. |
 | Política e Jenkins | Nove testes unitários de política passaram. O linter do Jenkins 2.580.3 aceitou o Jenkinsfile. Um job complementar do Jenkins executou a política sobre os relatórios reais e arquivou a decisão de bloqueio. |
 
+Dois dos três alertas HIGH do Bandit referem a regra B324. O código usa MD5 para identificar uma revisão do CSS personalizado e para derivar o nome de um ficheiro de pré-visualização. A triagem deve avaliar que conteúdo poderia ser confundido caso dois valores produzissem o mesmo identificador. No Dockerfile, quatro ocorrências da regra DS-0029 assinalam a instalação de pacotes recomendados pelo APT e a regra DS-0002 assinala o utilizador predefinido da imagem. Convém identificar em que etapa cada pacote permanece instalado e confirmar o utilizador efetivo em tempo de execução antes de decidir a correção.
+
 As medições de segurança contam ocorrências por pacote, regra ou localização. Uma associação entre pacote e aviso necessita de triagem para determinar se a funcionalidade afetada está presente e acessível. Uma biblioteca detetada tanto no ficheiro de lock como na imagem pode aparecer em ambos os relatórios. A imagem usada no ensaio complementar foi descarregada do registo público. O job principal está configurado para analisar a sua própria compilação. As medições e capturas do ensaio local estão em [evidencia/](evidencia/). A data da base de vulnerabilidades e os hashes dos relatórios originais estão em [medicoes-locais.json](evidencia/medicoes-locais.json).
 
 Para repetir a decisão sobre os dados observados, extrair [os relatórios locais sanitizados](evidencia/relatorios-locais.zip). A partir da raiz deste repositório, executar `python ci/gates.py caminho/para/reports`, substituindo o caminho pela pasta extraída. O resultado esperado é o código 1 com a decisão `BLOQUEAR`. Os relatórios conservam regras, pacotes, versões e gravidades. O ficheiro de contexto do arquivo identifica os campos removidos.
 
-O grupo pode repetir os testes dos limiares em qualquer máquina com Python 3, na raiz deste repositório.
+Para repetir a decisão do build n.º 2, usar o mesmo comando com os [relatórios sanitizados da imagem construída](evidencia/ensaio-linux/relatorios-linux.zip). O grupo pode repetir os testes dos limiares em qualquer máquina com Python 3, na raiz deste repositório.
 
 ```sh
 python -m unittest discover -s ci -p "test_*.py" -v
