@@ -7,7 +7,10 @@ ENV PATH="/opt/node/bin:${PATH}"
 WORKDIR /app
 RUN pip install --no-cache-dir uv==0.8.13
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen
+# A suite bookmarks/tests é independente do navegador usado em bookmarks/tests_e2e.
+RUN --mount=type=cache,id=ssa-linkding-test-uv,target=/root/.cache/uv,sharing=locked \
+    UV_LINK_MODE=copy UV_CONCURRENT_DOWNLOADS=4 UV_HTTP_TIMEOUT=180 \
+    uv sync --frozen --no-install-package playwright
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .

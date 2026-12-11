@@ -16,6 +16,18 @@ Os três módulos de testes da versão analisada cobrem o estado do serviço, a 
 
 Uma segunda execução abrangeu todos os 1 300 testes de `bookmarks/tests`, com quatro processos, SQLite e acesso de rede restrito a um proxy de loopback que recusava os pedidos. Passaram 1 296 testes e os 58 subtestes. Quatro testes de `test_singlefile_service.py` falharam na limpeza de ficheiros temporários, em 79,16 s de execução total. O método auxiliar retém o caminho devolvido por `tempfile.mkstemp` e deixa o descritor aberto. No Windows, `tearDown` recebeu `WinError 32` ao tentar remover esse ficheiro. O [JUnit da suite no Windows](suite-windows.xml) inclui os 1 358 registos (testes e subtestes), com o nome da máquina e os caminhos locais omitidos. Os 41 testes da primeira execução fazem parte desta suite.
 
+### Reproduzir as duas vistas no navegador
+
+Numa máquina Linux/amd64 com Docker, estes comandos arrancam a imagem oficial da versão analisada. O volume mantém os dados de demonstração e a porta fica acessível apenas no próprio computador.
+
+```sh
+docker volume create ssa-linkding-demo
+docker run -d --name ssa-linkding-demo -p 127.0.0.1:19090:9090 -v ssa-linkding-demo:/etc/linkding/data sissbruecker/linkding@sha256:5e37e0c0a3cb915ab02e432a0c4026e8ad8b3a0f27c9ca9b7cc4feff7d2eefce
+docker exec -it ssa-linkding-demo python manage.py createsuperuser
+```
+
+Após o arranque, criar uma conta de ensaio sem privilégios de administração no [painel Django](http://127.0.0.1:19090/admin/). Entrar no [linkding local](http://127.0.0.1:19090/) com essa conta e ativar a partilha e a partilha pública nas definições do perfil. Criar «Plano de estudo» como privado e marcar apenas «Bibliografia partilhada» como partilhado. Abrir [a lista partilhada](http://127.0.0.1:19090/bookmarks/shared) numa janela privada, sem sessão iniciada. A conta proprietária vê os dois itens e a janela privada vê um. Para parar e voltar a abrir esta instância, usar `docker stop ssa-linkding-demo` e `docker start ssa-linkding-demo`.
+
 ## Pipeline
 
 O [linter declarativo oficial](linter.txt) validou o Jenkinsfile no Jenkins 2.580.3, com os 67 plugins do manifesto ativos. O CLI oficial Docker Compose v5.8.1 aceitou a configuração através de `docker compose config --quiet` e enumerou os serviços `docker` e `jenkins`.
